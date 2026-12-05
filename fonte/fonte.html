@@ -2,77 +2,99 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
 <style>
-/* Layout: one-screen app. Thin educator bar on top; the stage below is filled by a few very large targets. */
+/* Layout: app de ecrã inteiro. Barra fina do educador em cima; o palco é ocupado por poucas escolhas muito grandes.
+   Direção visual «noite de histórias»: fundo índigo calmo (ajuda quem vê mal a separar figura e fundo),
+   cartões cheios de cor como peças de brincar, realce amarelo-sol para o que está selecionado. */
 :root{
-  --bg:#EEF3FB; --surface:#FFFFFF; --ink:#14213D; --muted:#4A5878; --line:#C9D4E8;
-  --hl:#FFC800; --hl-ring:#14213D;
-  --green:#1E9E6A; --red:#E0453A; --blue:#2F6FE4; --yellow:#D99A00; --violet:#7B4FD6; --orange:#EE7A1B;
+  --bg:#141B3F; --bg2:#1B2453; --surface:#243068; --ink:#FFFFFF; --muted:#BAC3EC; --line:#3B4889;
+  --hl:#FFD43B; --hl-ring:#141B3F; --tile-ink:#10153A;
+  --green:#34D399; --red:#FF7462; --blue:#55AEFF; --yellow:#FFC93C; --violet:#B18AFF; --orange:#FF9C45;
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0E1626; --surface:#1A2540; --ink:#F2F5FB; --muted:#A9B5CF; --line:#33415F; --hl-ring:#000000;
-  --green:#35C48A; --red:#FF6B5E; --blue:#5B93FF; --yellow:#FFC53D; --violet:#A07BFF; --orange:#FF9A45; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#0E1626; --surface:#1A2540; --ink:#F2F5FB; --muted:#A9B5CF; --line:#33415F; --hl-ring:#000000;
-  --green:#35C48A; --red:#FF6B5E; --blue:#5B93FF; --yellow:#FFC53D; --violet:#A07BFF; --orange:#FF9A45; color-scheme:dark }
-
-/* modo baixa visão: fundo preto, cores saturadas, molduras grossas */
-:root.lv{--bg:#000;--surface:#111;--ink:#fff;--muted:#e6e6e6;--line:#fff;--hl:#FFE600;--hl-ring:#fff;
-  --green:#22E08F;--red:#FF4D4D;--blue:#3FA0FF;--yellow:#FFE600;--violet:#C08CFF;--orange:#FF9A1F;color-scheme:dark}
-:root.lv .t{background:#000;border-width:10px;border-radius:28px;min-height:30vh}
-:root.lv .t .lb{font-size:clamp(1.6rem,5.5vmin,3.2rem);color:#fff}
-:root.lv .t .ic{font-size:clamp(3.5rem,15vmin,8rem)}
-:root.lv .t .pic{height:clamp(110px,28vmin,300px)}
-:root.lv .t .sub{display:none}
-:root.lv .t:disabled{opacity:.25}
-:root.lv .t.scan,:root.lv .t.focus{outline:14px solid var(--hl);box-shadow:0 0 0 22px #000,0 0 0 26px var(--hl)}
-:root.lv .t::after{background:var(--hl);opacity:.35}
-:root.lv .head h1{font-size:clamp(2rem,6vmin,3.6rem)}
-:root.lv .head .text{font-size:clamp(1.2rem,3.2vmin,1.9rem)}
-:root.lv .guide{border-color:#666}
+/* alto contraste: preto puro, molduras grossas, texto branco */
+:root.hc{--bg:#000;--bg2:#000;--surface:#101010;--line:#fff;--muted:#e8e8e8;--hl:#FFE600;--hl-ring:#000;
+  --green:#22E08F;--red:#FF4D4D;--blue:#3FA0FF;--yellow:#FFE600;--violet:#C08CFF;--orange:#FF9A1F}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overflow:hidden;
+  background-image:radial-gradient(900px 520px at 88% -12%,rgba(177,138,255,.20),transparent 62%),radial-gradient(820px 520px at -8% 112%,rgba(85,174,255,.16),transparent 62%)}
+:root.hc body{background-image:none}
 button{font:inherit;color:inherit;cursor:pointer}
 #app{height:100%;display:flex;flex-direction:column}
+:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 
-.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px;
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  background:var(--surface);border-bottom:2px solid var(--line)}
-.brand{font-family:var(--display);font-weight:800;font-size:1.25rem;margin-right:auto;white-space:nowrap}
-.chip{font-weight:700;padding:4px 12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);white-space:nowrap}
-.ctl{padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:700}
-.ctl:hover{border-color:var(--blue)}
-.ctl:focus-visible,.t:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#meter{position:relative;width:110px;height:14px;border-radius:99px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
+  background:rgba(8,12,36,.5);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.3rem;margin-right:auto;white-space:nowrap;line-height:1}
+.brand svg{width:36px;height:36px;flex:none}
+@media (max-width:560px){.bar .lbl{display:none}.bar{flex-wrap:nowrap}}
+.chip{font-weight:700;padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);white-space:nowrap;font-size:.9rem}
+.ctl{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none;line-height:1.2}
+.ctl:hover{border-color:var(--hl)}
+.ctl.primary{background:var(--hl);border-color:var(--hl);color:var(--tile-ink)}
+#btnBack{background:var(--hl);border-color:var(--hl);color:var(--tile-ink)}
+#meter{position:relative;width:110px;height:14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
 #meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--green)}
 #meter b{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
 #note{padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  background:var(--hl);color:#14213D;font-weight:700}
+  background:var(--hl);color:var(--tile-ink);font-weight:700}
 
-.stage{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-block:18px;
+.stage{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;padding-block:22px 28px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .head{text-align:center}
-.head h1{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,5vmin,3rem);line-height:1.1;margin:0;text-wrap:balance}
-.head .text{font-size:clamp(1.05rem,2.8vmin,1.6rem);max-width:46ch;margin:8px auto 0;color:var(--ink)}
+.head h1{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,5vmin,3.1rem);line-height:1.1;margin:0;text-wrap:balance}
+.head .text{font-size:clamp(1.05rem,2.7vmin,1.5rem);max-width:50ch;margin:8px auto 0;color:var(--muted);text-wrap:pretty}
 .art{text-align:center;font-size:clamp(3.5rem,16vmin,8rem);line-height:1.1}
 .art.small{font-size:clamp(1.6rem,6vmin,3rem);letter-spacing:.1em}
 
-.grid{flex:1;display:flex;flex-wrap:wrap;gap:30px;align-content:stretch;padding:24px}
-.t{position:relative;overflow:hidden;flex:1 1 max(140px,calc(100%/var(--cols) - 22px));min-height:120px;min-width:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;
-  border-radius:22px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface));
-  transition:transform .15s}
-.t .ic{font-size:clamp(2.6rem,10vmin,5.5rem);line-height:1.05}
-.t .lb{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,3.2vmin,1.9rem);line-height:1.1;text-align:center}
-.t .sub{font-size:.95rem;color:var(--muted);text-align:center;max-width:30ch}
-.t:disabled{opacity:.45;cursor:default}
-.t::after{content:"";position:absolute;inset:0;background:var(--hl);opacity:.45;transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
-.t.scan,.t.focus{outline:8px solid var(--hl);box-shadow:0 0 0 13px var(--hl-ring);transform:scale(1.03);z-index:1;overflow:visible}
-.t.scan::after,.t.focus::after{border-radius:18px}
+/* escolhas do aluno: peças grandes e cheias de cor */
+.grid{flex:1;display:flex;flex-wrap:wrap;gap:34px;align-content:stretch;padding:14px 22px 26px}
+.t{position:relative;overflow:hidden;flex:1 1 max(160px,calc(100%/var(--cols) - 34px));min-height:150px;min-width:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;
+  border:0;border-radius:32px;background:var(--c);color:var(--tile-ink);
+  box-shadow:0 9px 0 color-mix(in srgb,var(--c) 50%,#000),0 22px 36px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.t:not(:disabled):hover{transform:translateY(-3px)}
+.t:not(:disabled):active{transform:translateY(5px);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 50%,#000),0 10px 20px rgba(0,0,0,.3)}
+.t .ic{font-size:clamp(2.8rem,11vmin,6rem);line-height:1.05}
+.t .lb{font-family:var(--display);font-weight:800;font-size:clamp(1.25rem,3.6vmin,2.2rem);line-height:1.1;text-align:center;color:var(--tile-ink)}
+.t .sub{font-size:1rem;color:var(--tile-ink);opacity:.8;text-align:center;max-width:30ch}
+.t:disabled{opacity:.3;cursor:default;filter:grayscale(.6)}
+.t::after{content:"";position:absolute;inset:0;background:#fff;opacity:.45;transform-origin:left;transform:scaleX(var(--p,0));pointer-events:none}
+.t.scan,.t.focus{outline:9px solid var(--hl);outline-offset:7px;transform:scale(1.03);z-index:1}
 .t.hit{animation:hit .35s}
 @keyframes hit{40%{transform:scale(.92)}100%{transform:scale(1)}}
+.t .pic{height:clamp(90px,26vmin,250px);border-radius:22px;background:#fff;padding:6px}
+.gl{width:1em;height:1em;display:block}
+.pausebig{display:inline-block;color:var(--hl)}
+.pausebig .gl{width:1.1em;height:1.1em}
+
+/* menus: cartões com ilustração */
+.grid.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:30px;align-content:start;flex:none;padding-top:8px}
+.t.card{justify-content:flex-start;padding:12px 12px 18px;min-height:0;gap:6px;border-radius:30px}
+.t.card .ph{width:100%;aspect-ratio:16/10;border-radius:22px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.42);font-size:clamp(3rem,9vmin,5rem);line-height:1}
+.t.card .ph .pic,.t.card .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;padding:0;border-radius:0;background:none}
+.t.card .ph .num{font-size:1.2em}
+.t.card .lb{font-size:clamp(1.2rem,2.6vmin,1.65rem);padding-top:4px}
+.t.card .sub{font-size:.95rem}
+
+/* alto contraste */
+:root.hc .t{background:#000;color:#fff;border:10px solid var(--c);box-shadow:none}
+:root.hc .t .lb{color:#fff} :root.hc .t .sub{color:#ddd;opacity:1}
+:root.hc .t.card .ph{background:#151515}
+:root.hc .t.scan,:root.hc .t.focus{outline:14px solid var(--hl);outline-offset:8px}
+:root.hc .t::after{background:var(--hl);opacity:.35}
+
+/* introdução */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;max-width:1100px;margin:6px auto 0;width:100%}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.step b{font-family:var(--display);font-size:1.3rem;line-height:1.15}
+.step .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--tile-ink);font-family:var(--display);font-weight:800;font-size:1.3rem}
+.step span{color:var(--muted)}
+
 .num{font-family:var(--display);font-weight:800;line-height:1}
 .sw{display:block;width:1em;height:1em;border-radius:50%;border:3px solid var(--ink)}
 .grp{display:block;font-size:.42em;line-height:1.15;max-width:6.5em;text-align:center;word-break:break-all}
@@ -82,8 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .reg td+td,.reg th+th{text-align:right}
 .pic{display:block;height:1.35em;width:auto;max-width:100%;border-radius:.18em;object-fit:contain}
 .art .pic{height:clamp(120px,30vh,300px);margin-inline:auto;border-radius:18px}
-.t .pic{height:clamp(84px,24vmin,230px);border-radius:16px}
-.art .scene{display:block;margin-inline:auto;max-width:100%;max-height:36vh;border-radius:18px;border:3px solid var(--ink)}
+.art .scene{display:block;margin-inline:auto;max-width:100%;max-height:38vh;border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .balloon{display:block;width:1em;height:1.2em;border-radius:50% 50% 48% 48%;background:var(--c);position:relative;font-size:.8em;
   box-shadow:inset -.12em -.1em 0 rgba(0,0,0,.15), inset .14em .12em 0 rgba(255,255,255,.35)}
 .balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:.35em;background:var(--muted)}
@@ -94,39 +115,48 @@ button{font:inherit;color:inherit;cursor:pointer}
   outline:2px solid var(--hl-ring);outline-offset:-1px}
 #cam{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:132px;border-radius:12px;border:3px solid var(--hl);transform:scaleX(-1);z-index:15;background:#000}
 
-#settings{position:fixed;inset:0;z-index:30;background:rgba(10,16,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
-.panel{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px;width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:16px}
-.panel h2{font-family:var(--display);font-size:1.5rem;margin:0}
+#settings{position:fixed;inset:0;z-index:30;background:rgba(5,8,25,.65);display:flex;justify-content:flex-end}
+.panel{background:var(--bg2);color:var(--ink);width:min(620px,100%);height:100%;overflow:auto;display:flex;flex-direction:column;gap:16px;
+  padding-block:22px;padding-left:22px;padding-right:max(22px,env(safe-area-inset-right,0px));border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.4)}
+.panel h2{font-family:var(--display);font-size:1.8rem;margin:0;line-height:1.1}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.sec h3{font-family:var(--display);font-size:1.25rem;margin:0;line-height:1.1}
 .panel label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 .panel label.row{flex-direction:row;align-items:center;gap:10px}
-.panel input[type=range]{width:100%;accent-color:var(--blue)}
-.panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+.panel input[type=range]{width:100%;accent-color:var(--hl)}
+.panel input[type=checkbox]{width:24px;height:24px;accent-color:var(--hl);flex:none}
+.panel input[type=url],.panel input[type=text]{border-radius:12px;justify-content:flex-start;text-align:left}
 .panel small{font-weight:400;color:var(--muted)}
+.panel details{border-top:1px solid var(--line);padding-top:10px}
+.panel summary{cursor:pointer;font-weight:700;list-style-position:inside}
+.panel details[open] summary{margin-bottom:10px}
+.panel details > div{display:flex;flex-direction:column;gap:12px}
+.beta{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--hl);color:var(--tile-ink);margin-left:6px;vertical-align:middle}
 .modes{display:flex;flex-wrap:wrap;gap:8px}
-.modes .ctl[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.modes .ctl[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:var(--tile-ink)}
 .rowb{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.ctl.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel .foot{position:sticky;bottom:-22px;background:var(--bg2);padding-block:12px;margin-top:auto;border-top:1px solid var(--line)}
 
 .confetti{position:fixed;top:-20px;width:14px;height:14px;border-radius:3px;z-index:25;pointer-events:none;animation:fall 2.4s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .ytwrap{width:min(100%,calc(52vh*16/9));aspect-ratio:16/9}
 .ytwrap iframe{width:100%;height:100%;border:0;border-radius:15px;pointer-events:none}
-.vid{display:block;margin-inline:auto;max-width:100%;max-height:52vh;border-radius:18px;border:3px solid var(--ink);background:#000}
+.vid{display:block;margin-inline:auto;max-width:100%;max-height:52vh;border-radius:24px;background:#000;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .hsgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center;max-width:1300px;margin-inline:auto;width:100%}
-.hsimg{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:18px;border:3px solid var(--ink);background:var(--surface)}
+.hsimg{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:24px;background:var(--surface);box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .hstext{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:clamp(1rem,2.1vmin,1.3rem)}
-.hstext p{margin:0}.hstext p.speech{font-weight:700;color:var(--blue)}
-.hsbar{font-weight:700;color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.04em}
+.hstext p{margin:0}.hstext p.speech{font-weight:700;color:var(--hl)}
+.hsbar{font-weight:700;color:var(--hl);font-size:.9rem;text-transform:uppercase;letter-spacing:.04em}
 @media (max-width:760px){.hsgrid{grid-template-columns:1fr}.hsimg{max-height:30vh}}
-.guide{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;padding:10px 14px;border-radius:14px;border:2px dashed var(--line);background:var(--surface);font-size:.95rem}
+.guide{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:.95rem}
 .gsec{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips i{font-style:normal;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
-.cue{display:inline-block;margin-top:6px;padding:4px 16px;border-radius:12px;background:var(--hl);color:#14213D;font-family:var(--display);font-weight:800;font-size:clamp(1.2rem,3.5vmin,2rem)}
+.chips i{font-style:normal;padding:3px 11px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.cue{display:inline-block;margin-top:6px;padding:4px 16px;border-radius:12px;background:var(--hl);color:var(--tile-ink);font-family:var(--display);font-weight:800;font-size:clamp(1.2rem,3.5vmin,2rem)}
 .atwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-.atstack{position:relative;width:min(100%,calc(44vh*16/9));aspect-ratio:500/281;border-radius:18px;overflow:hidden;border:3px solid var(--ink);background:#fff}
+.atstack{position:relative;width:min(100%,calc(44vh*16/9));aspect-ratio:500/281;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .atstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.atcanvas{height:44vh;max-width:100%;aspect-ratio:512/768;border-radius:18px;border:3px solid var(--ink);background:#fff}
+.atcanvas{height:44vh;max-width:100%;aspect-ratio:512/768;border-radius:24px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 #printSheet{display:none}
 @media print{body>*:not(#printSheet){display:none!important}#printSheet{display:flex!important;align-items:center;justify-content:center;height:95vh}#printSheet img{max-width:100%;max-height:100%;object-fit:contain}@page{size:A4 portrait;margin:10mm}}
 .instr{font-size:clamp(4rem,16vmin,8rem);line-height:1.3;display:inline-block;margin-bottom:.15em}
@@ -146,13 +176,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="app">
   <header class="bar">
-    <span class="brand">Eu Também Jogo</span>
+    <button class="ctl" id="btnBack" type="button" hidden>← Voltar</button>
+    <span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#FFD43B"/><path d="M24 10.5l3.9 8.1 8.9 1.2-6.5 6.2 1.6 8.8L24 30.6l-7.9 4.2 1.6-8.8-6.5-6.2 8.9-1.2z" fill="#10153A"/></svg><span class="lbl">Eu Também Jogo</span></span>
     <div id="meter" hidden title="Nível do sopro ou do sorriso. O traço marca o ponto em que conta como escolha."><i></i><b></b></div>
-    <span class="chip" id="chip">Sem acesso escolhido</span>
+    <span class="chip" id="chip" hidden></span>
     <button class="ctl" id="btnMore" type="button" hidden>Outras opções ▶</button>
-    <button class="ctl" id="btnBack" type="button" hidden>↩ Voltar</button>
-    <button class="ctl" id="btnHome" type="button">Início</button>
-    <button class="ctl" id="btnSet" type="button">Definições</button>
+    <button class="ctl" id="btnHome" type="button" aria-label="Início">⌂<span class="lbl"> Início</span></button>
+    <button class="ctl" id="btnSet" type="button" aria-label="Definições">⚙<span class="lbl"> Definições</span></button>
   </header>
   <div id="note" hidden role="alert"></div>
   <main class="stage" id="stage"></main>
@@ -163,61 +193,83 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div id="settings" hidden>
   <div class="panel" role="dialog" aria-label="Definições">
-    <h2>Definições do educador</h2>
-    <div>
-      <strong>Forma de acesso</strong>
+    <h2>Definições</h2>
+
+    <section class="sec">
+      <h3>Como o aluno escolhe</h3>
       <div class="modes" id="modeBtns"></div>
-    </div>
-    <label class="row" for="cScan"><input type="checkbox" id="cScan"> Varrimento automático (botão, sopro e sorriso)</label>
-    <small id="scanHelp" style="margin-top:-10px">Desligado: as opções deixam de acender sozinhas e é o educador que escolhe, com o rato ou tocando no ecrã.</small>
-    <label for="rScan">Velocidade do varrimento: <span id="vScan"></span>
-      <input type="range" id="rScan" min="0.8" max="6" step="0.2">
-      <small>Tempo que cada opção fica acesa (botão, sopro e sorriso).</small></label>
-    <label for="rMus">Tempo até a música parar: <span id="vMus"></span>
-      <input type="range" id="rMus" min="3" max="30" step="1">
-      <small>Nos jogos «A música parou!» e «Os meus vídeos». A pausa varia um pouco à volta deste tempo, para o aluno não adivinhar.</small></label>
-    <label for="rDwell">Tempo de olhar: <span id="vDwell"></span>
-      <input type="range" id="rDwell" min="0.5" max="4" step="0.1">
-      <small>Tempo que é preciso fixar uma opção para a escolher.</small></label>
-    <label for="rSens">Sensibilidade do sopro e do sorriso: <span id="vSens"></span>
-      <input type="range" id="rSens" min="1" max="10" step="1">
-      <small>Mais alto = basta um sopro fraco ou um sorriso pequeno. Veja o medidor na barra de cima.</small></label>
-    <div>
-      <strong>Opções nos jogos de Aprender</strong>
-      <div class="modes" id="levelBtns"></div>
-      <small>1 = só aparece a resposta certa (aprendizagem sem erro). Aumente à medida que o aluno consegue escolher.</small>
-    </div>
-    <div>
-      <strong>Os meus vídeos e músicas</strong>
-      <small>Junte vídeos (MP4) ou músicas (MP3) guardados neste computador. Ficam guardados aqui e aparecem em Músicas → Os meus vídeos, com paragens para o aluno continuar.</small>
-      <div class="rowb" style="justify-content:flex-start;margin-top:6px">
+      <small>Com <b>Toque ou rato</b>, o aluno (ou o educador, a seu pedido) toca diretamente na opção. É o modo recomendado.</small>
+      <details id="altBox">
+        <summary>Acessos alternativos <span class="beta">em teste</span></summary>
+        <div>
+          <small>Para alunos que usam o olhar, um joystick, um manípulo (botão), o sopro ou o sorriso. Estes modos ainda estão a ser testados com equipamento real: experimente com calma antes de usar numa sessão.</small>
+          <div class="modes" id="altBtns"></div>
+          <label class="row" for="cScan"><input type="checkbox" id="cScan"> Varrimento automático (botão, sopro e sorriso)</label>
+          <small id="scanHelp" style="margin-top:-8px">Desligado: as opções deixam de acender sozinhas e é o educador que escolhe, com o rato ou tocando no ecrã.</small>
+          <label for="rScan">Velocidade do varrimento: <span id="vScan"></span>
+            <input type="range" id="rScan" min="0.8" max="6" step="0.2">
+            <small>Tempo que cada opção fica acesa.</small></label>
+          <label for="rDwell">Tempo de olhar: <span id="vDwell"></span>
+            <input type="range" id="rDwell" min="0.5" max="4" step="0.1">
+            <small>Tempo que é preciso fixar uma opção para a escolher.</small></label>
+          <label for="rSens">Sensibilidade do sopro e do sorriso: <span id="vSens"></span>
+            <input type="range" id="rSens" min="1" max="10" step="1">
+            <small>Mais alto = basta um sopro fraco ou um sorriso pequeno. Veja o medidor na barra de cima.</small></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="sec">
+      <h3>Atividades</h3>
+      <label class="row" for="cTwo"><input type="checkbox" id="cTwo"> Mostrar só 2 opções de cada vez nas atividades</label>
+      <small style="margin-top:-8px">Recomendado para baixa visão e para quem está a aprender a escolher. Quando há mais opções, o educador mostra as seguintes com o botão «Outras opções» na barra de cima.</small>
+      <div>
+        <strong>Opções nos jogos de Aprender</strong>
+        <div class="modes" id="levelBtns" style="margin-top:6px"></div>
+        <small>1 = só aparece a resposta certa (aprendizagem sem erro).</small>
+      </div>
+      <label for="rMus">Tempo até a música parar: <span id="vMus"></span>
+        <input type="range" id="rMus" min="3" max="30" step="1">
+        <small>Nos jogos «A música parou!» e «Os meus vídeos». A pausa varia um pouco, para o aluno não adivinhar.</small></label>
+      <label class="row" for="cGuide"><input type="checkbox" id="cGuide"> Mostrar o guia do educador nas histórias sensoriais</label>
+    </section>
+
+    <section class="sec">
+      <h3>Ecrã e som</h3>
+      <label class="row" for="cHc"><input type="checkbox" id="cHc"> Alto contraste (fundo preto e molduras grossas)</label>
+      <label class="row" for="cRead"><input type="checkbox" id="cRead"> Ler em voz alta as opções e as histórias</label>
+      <div class="rowb" style="justify-content:flex-start"><button class="ctl" id="btnFull" type="button">Ecrã inteiro</button></div>
+    </section>
+
+    <section class="sec">
+      <h3>Os meus vídeos e músicas</h3>
+      <small>Junte vídeos (MP4) ou músicas (MP3) guardados neste computador. Aparecem em Música → Os meus vídeos, com paragens para o aluno continuar.</small>
+      <div class="rowb" style="justify-content:flex-start">
         <label class="ctl" for="fVid" style="flex-direction:row;display:inline-flex">Juntar vídeos ou músicas</label>
         <input type="file" id="fVid" accept="video/*,audio/*" multiple hidden>
       </div>
       <div id="vidList"></div>
-      <div id="ytBox" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+      <div id="ytBox" hidden style="display:flex;flex-direction:column;gap:8px">
         <strong>Vídeos do YouTube</strong>
         <label for="ytUrl">Link do vídeo<input type="url" id="ytUrl" placeholder="https://youtu.be/…" class="ctl" style="font-weight:400"></label>
         <label for="ytName">Nome a mostrar ao aluno (opcional)<input type="text" id="ytName" placeholder="Ex.: Pintainho amarelinho" class="ctl" style="font-weight:400"></label>
         <div class="rowb" style="justify-content:flex-start"><button type="button" class="ctl" id="ytAdd">Juntar vídeo do YouTube</button></div>
         <small id="ytMsg"></small>
       </div>
-      <div id="ytOff" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+      <div id="ytOff" hidden style="display:flex;flex-direction:column;gap:8px">
         <strong>Vídeos do YouTube</strong>
         <small>Aqui não é possível tocar vídeos do YouTube. Abra a plataforma no site e junte lá os links (ficam guardados nesse navegador).</small>
-        <div class="rowb" style="justify-content:flex-start"><a class="ctl primary" href="https://raqueldsoares.github.io/eu-tambem-jogo/" target="_blank" rel="noopener" style="text-decoration:none">Abrir o site para juntar vídeos do YouTube</a></div>
+        <div class="rowb" style="justify-content:flex-start"><a class="ctl primary" href="https://raqueldsoares.github.io/eu-tambem-jogo/" target="_blank" rel="noopener">Abrir o site para juntar vídeos do YouTube</a></div>
       </div>
-    </div>
-    <div>
-      <strong>Registo neste computador</strong>
+    </section>
+
+    <section class="sec">
+      <h3>Registo neste computador</h3>
       <div id="reg"></div>
-    </div>
-    <label class="row" for="cLv"><input type="checkbox" id="cLv"> Modo baixa visão: no máximo 2 opções grandes, fundo escuro e alto contraste</label>
-    <small style="margin-top:-10px">Com este modo, o «Voltar» e as «Outras opções» passam para botões do educador na barra de cima, para não contarem como escolhas do aluno.</small>
-    <label class="row" for="cGuide"><input type="checkbox" id="cGuide"> Mostrar o guia do educador nas histórias sensoriais (ação e materiais)</label>
-    <label class="row" for="cRead"><input type="checkbox" id="cRead"> Ler em voz alta as opções e as histórias</label>
-    <div class="rowb">
-      <button class="ctl" id="btnFull" type="button">Ecrã inteiro</button>
+    </section>
+
+    <div class="rowb foot">
+      <button class="ctl" id="btnIntro" type="button">Ver a introdução</button>
       <button class="ctl primary" id="btnClose" type="button">Fechar</button>
     </div>
   </div>
@@ -233,15 +285,19 @@ const stage = $('#stage'), ring = $('#ring'), meter = $('#meter'), note = $('#no
 /* ---------- imagens (geradas à parte e embutidas na construção) ---------- */
 const IMG = window.ETJ_IMG || {};
 const scene = (n, fb) => IMG[n] ? `<img class="scene" src="${IMG[n]}" alt="">` : fb;
+const IC_PLAY = '<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2c.6-.4.6-1.2 0-1.6l-11-7.2C8.9 3.5 8 4 8 4.8z" fill="currentColor"/></svg>';
+const IC_STOP = '<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+const IC_PAUSE = '<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="2" fill="currentColor"/></svg>';
 const pic = (n, fb) => IMG[n] ? `<img class="pic" src="${IMG[n]}" alt="">` : fb;
 
 /* ---------- configuração ---------- */
-const cfg = { mode: null, scanMs: 2000, dwellMs: 1500, sens: 5, read: true, level: 3, scan: true, musicMs: 8000, lv: true };
+const cfg = { mode: 'toque', scanMs: 2000, dwellMs: 1500, sens: 5, read: true, level: 3, scan: true, musicMs: 8000, two: true, hc: false };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('etj') || '{}')); } catch (e) {}
-cfg.mode = null; // o educador escolhe sempre o acesso ao abrir
+if (!cfg.mode) cfg.mode = 'toque';
 const save = () => { try { localStorage.setItem('etj', JSON.stringify(cfg)); } catch (e) {} };
 
 const MODES = {
+  toque:    { n: 'Toque ou rato', i: '👆', c: '--blue', d: 'Toca-se diretamente na opção, no ecrã tátil ou com o rato.' },
   olhar:    { n: 'Olhar',    i: '👁️', c: '--blue',   d: 'Fixar o olhar numa opção escolhe-a. Para leitores oculares que movem o cursor.' },
   joystick: { n: 'Joystick', i: '🕹️', c: '--green',  d: 'Mover entre as opções com o joystick ou as setas e confirmar com o botão.' },
   botao:    { n: 'Botão',    i: '🔘', c: '--orange', d: 'As opções acendem à vez. Um toque no botão (Espaço, Enter ou ecrã) escolhe.' },
@@ -369,12 +425,12 @@ const Input = {
 // teclado
 const isKey = e => e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
 document.addEventListener('keydown', e => {
-  if (settingsOpen || !cfg.mode) return;
+  if (settingsOpen || !cfg.mode || cfg.mode === 'toque') return;
   if (isKey(e) && cfg.mode !== 'olhar') { e.preventDefault(); if (!e.repeat) Input.press(); return; }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && cfg.mode === 'joystick') { e.preventDefault(); Input.move(d[0], d[1]); }
 });
-document.addEventListener('keyup', e => { if (!settingsOpen && cfg.mode && cfg.mode !== 'olhar' && isKey(e)) e.preventDefault(); });
+document.addEventListener('keyup', e => { if (!settingsOpen && cfg.mode && cfg.mode !== 'olhar' && cfg.mode !== 'toque' && isKey(e)) e.preventDefault(); });
 // em varrimento, o ecrã inteiro é o botão
 stage.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.edu')) return; if (Input.isScan()) { e.preventDefault(); Input.press(); } });
 stage.addEventListener('click', e => { if (e.target.closest && e.target.closest('.edu')) return; if (Input.isScan() && e.isTrusted) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -482,14 +538,18 @@ requestAnimationFrame(loop);
 /* ---------- ecrãs ---------- */
 let leave = null;
 let lastShow = null, pageMem = { key: '', p: 0 };
-const LV = () => cfg.lv !== false;
+// cada vez que o educador navega (Início, Voltar, menus), os temporizadores do jogo anterior deixam de valer
+let navTok = 0;
+const later = (fn, ms) => { const t = navTok; return setTimeout(() => { if (t === navTok) fn(); }, ms); };
+const TWO = () => cfg.two !== false;
 function show(o) {
   if (leave && !o.keep) { const f = leave; leave = null; f(); }
+  if (o.menu && !o.keep) navTok++;
   lastShow = o;
-  // modo baixa visão: no máximo 2 opções; «Voltar» e «Outras opções» passam para a barra do educador
+  // «Voltar» fica sempre na barra de cima; nas atividades, no máximo 2 opções de cada vez
   let items = o.items || [], backFn = null, pages = null;
-  if (LV() && !o.edu) {
-    const bi = items.find(i => i.isBack); if (bi) { backFn = bi.on; items = items.filter(i => !i.isBack); }
+  const bi = items.find(i => i.isBack); if (bi) { backFn = bi.on; items = items.filter(i => !i.isBack); }
+  if (TWO() && !o.edu && !o.menu) {
     if (items.length > 2) {
       pages = []; for (let i = 0; i < items.length; i += 2) pages.push(items.slice(i, i + 2));
       const live = pages.map((p, i) => p.some(it => !it.disabled) ? i : -1).filter(i => i >= 0);
@@ -499,7 +559,7 @@ function show(o) {
     } else pageMem = { key: o.title, p: 0 };
   }
   const bb = $('#btnBack'), bm = $('#btnMore');
-  bb.hidden = !backFn; bb.onclick = backFn ? () => { audio(); backFn(); } : null;
+  bb.hidden = !backFn; bb.onclick = backFn ? () => { audio(); navTok++; backFn(); } : null;
   bm.hidden = !pages;
   if (pages) {
     bm.textContent = `Outras opções ▶ (${pageMem.p + 1}/${pages.length})`;
@@ -515,11 +575,12 @@ function show(o) {
   if (o.art) { const a = document.createElement('div'); a.className = 'art ' + (o.artCls || ''); a.setAttribute('aria-hidden', 'true'); a.innerHTML = o.art; stage.append(a); }
   if (o.extra) { const x = document.createElement('div'); x.innerHTML = o.extra; stage.append(x); }
   if (items.length) {
-    const g = document.createElement('div'); g.className = 'grid'; g.style.setProperty('--cols', LV() && !o.edu ? items.length : (o.cols || Math.min(items.length, 3)));
+    const g = document.createElement('div'); g.className = o.menu ? 'grid cards' : 'grid';
+    g.style.setProperty('--cols', TWO() && !o.edu ? items.length : (o.cols || Math.min(items.length, 3)));
     for (const it of items) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 't'; b.dataset.t = it.label; b.disabled = !!it.disabled;
+      const b = document.createElement('button'); b.type = 'button'; b.className = o.menu ? 't card' : 't'; b.dataset.t = it.label; b.disabled = !!it.disabled;
       b.style.setProperty('--c', `var(${it.color || '--blue'})`);
-      b.innerHTML = `<span class="ic" aria-hidden="true">${it.icon}</span><span class="lb">${it.label}</span>` + (it.sub ? `<span class="sub">${it.sub}</span>` : '');
+      b.innerHTML = (o.menu ? `<span class="ph" aria-hidden="true">${it.icon}</span>` : `<span class="ic" aria-hidden="true">${it.icon}</span>`) + `<span class="lb">${it.label}</span>` + (it.sub ? `<span class="sub">${it.sub}</span>` : '');
       b.onclick = () => { audio(); it.on(); };
       g.append(b);
     }
@@ -530,14 +591,10 @@ function show(o) {
 }
 const back = fn => ({ label: 'Voltar', icon: '↩️', color: '--muted', on: fn, isBack: true });
 
-function modeSelect() {
-  show({ edu: true, title: 'Como vai jogar hoje?', text: 'Escolha a forma de acesso do aluno. Com um clique, todos os jogos, histórias e músicas passam a funcionar dessa maneira.',
-    cols: 3, items: Object.entries(MODES).map(([k, m]) => ({ label: m.n, icon: m.i, color: m.c, sub: m.d, on: () => setMode(k, true) })) });
-}
 function drawChip() {
-  if (!cfg.mode) return;
+  const ch = $('#chip'); ch.hidden = !cfg.mode || cfg.mode === 'toque'; if (ch.hidden) return;
   const m = MODES[cfg.mode], manual = cfg.scan === false && ['botao', 'sopro', 'sorriso'].includes(cfg.mode);
-  $('#chip').textContent = m.i + ' ' + m.n + (manual ? ' · sem varrimento' : '');
+  ch.textContent = m.i + ' ' + m.n + (manual ? ' · sem varrimento' : '');
 }
 function setMode(k, goHome) {
   cfg.mode = k; save(); audio();
@@ -546,11 +603,22 @@ function setMode(k, goHome) {
   if (goHome) home(); else Input.refresh();
 }
 function home() {
-  show({ title: 'O que queres fazer?', say: 'O que queres fazer?', cols: 2, items: [
-    { label: 'Aprender', icon: '🧠', color: '--blue', on: menuAprender },
-    { label: 'Jogos', icon: '🎮', color: '--green', on: menuJogos },
-    { label: 'Histórias', icon: pic('faisca-gruta', '📖'), color: '--orange', on: menuHistorias },
-    { label: 'Músicas', icon: '🎵', color: '--violet', on: menuMusicas } ] });
+  show({ menu: true, title: 'Olá! O que vamos fazer hoje?', say: 'Olá! O que vamos fazer hoje?', items: [
+    { label: 'Histórias sensoriais', icon: pic('hs00-capa', '🖐️'), color: '--yellow', sub: 'Ouvir, sentir e decidir', on: menuSensoriais },
+    { label: 'Histórias', icon: pic('lua-foguetao', '📖'), color: '--orange', sub: 'Tu escolhes o que acontece', on: menuHistorias },
+    { label: 'Jogos', icon: pic('faisca-festa', '🎮'), color: '--green', sub: 'Balões, flores e animais', on: menuJogos },
+    { label: 'Aprender', icon: pic('arco-iris', '🧠'), color: '--blue', sub: 'Cores, números, formas e sentidos', on: menuAprender },
+    { label: 'Música', icon: pic('musica', '🎵'), color: '--violet', sub: 'Tocar, cantar e dançar', on: menuMusicas },
+    { label: 'Atelier criativo', icon: pic('at-chef-base', '🎨'), color: '--red', sub: 'Pinta a tua personagem', on: menuAtelier } ] });
+}
+function welcome() {
+  try { localStorage.setItem('etj-intro', '1'); } catch (e) {}
+  show({ edu: true, title: 'Bem-vindo ao Eu Também Jogo', text: 'Histórias multissensoriais, jogos e música para que todas as crianças participem, também as que comunicam de outra maneira.',
+    extra: `<div class="steps">
+      <div class="step"><span class="n">1</span><b>Escolha uma atividade</b><span>No início há seis áreas. As histórias sensoriais são o ponto de partida.</span></div>
+      <div class="step"><span class="n">2</span><b>Prepare os materiais</b><span>Em cada parte de uma história sensorial, o guia do educador diz o que fazer e que materiais usar.</span></div>
+      <div class="step"><span class="n">3</span><b>O aluno decide</b><span>Toca na opção que quer. Quem usa outro acesso (olhar, manípulo, sopro…) pode escolhê-lo em Definições.</span></div>
+    </div>`, cols: 1, items: [{ label: 'Começar', icon: IC_PLAY, color: '--yellow', on: home }] });
 }
 function win(again, menu, msg) {
   sfx.fanfare();
@@ -602,8 +670,8 @@ function atPicture(key, sel) {
 }
 function menuAtelier() {
   const chars = [['chef', AT_CHEF.title], ...Object.entries(AT_LAYERS).map(([k, v]) => [k, v.title])];
-  show({ title: 'Atelier criativo', say: 'Atelier criativo. Escolhe uma personagem para pintar.', cols: 2,
-    items: [...chars.map(([k, t], i) => ({ label: t, icon: pic('at-' + k + '-base', '🎨'), color: PAL[i % 4], on: () => atelier(k) })), back(menuJogos)] });
+  show({ menu: true, title: 'Atelier criativo', say: 'Atelier criativo. Escolhe uma personagem para pintar.', cols: 2,
+    items: [...chars.map(([k, t], i) => ({ label: t, icon: pic('at-' + k + '-base', '🎨'), color: PAL[i % 4], on: () => atelier(k) })), back(home)] });
 }
 function atelier(key) {
   const isChef = key === 'chef';
@@ -632,12 +700,11 @@ function atelier(key) {
 }
 
 function menuJogos() {
-  show({ title: 'Jogos', say: 'Jogos. Escolhe um jogo.', cols: 3, items: [
+  show({ menu: true, title: 'Jogos', say: 'Jogos. Escolhe um jogo.', cols: 3, items: [
     { label: 'Rebenta os balões', icon: '🎈', color: '--red', on: balloons },
     { label: 'Rega a flor', icon: pic('girassol', '🌻'), color: '--green', on: flower },
     { label: 'Onde está o animal?', icon: '🐶', color: '--blue', on: findAnimal },
     { label: 'Jogo dos pares', icon: '🃏', color: '--violet', on: memory },
-    { label: 'Atelier criativo', icon: pic('at-chef-base', '🎨'), color: '--orange', on: menuAtelier },
     back(home) ] });
 }
 function balloons() {
@@ -654,7 +721,7 @@ function balloons() {
 function flower() {
   const st = [scene('semente', '🌰'), scene('rebento', '🌱'), scene('planta', '🌿'), scene('botao-flor', '🌷'), scene('girassol', '🌻')]; let i = 0;
   const draw = first => show({ title: 'Rega a flor', text: i ? 'Está a crescer! Rega outra vez.' : 'A semente tem sede. Rega-a para ela crescer.', say: first && 'A semente tem sede. Rega-a para ela crescer.', art: st[i],
-    items: [{ label: 'Regar', icon: '💧', color: '--blue', on() { sfx.water(); i++; if (i >= st.length - 1) { show({ title: 'A flor cresceu!', art: st[i], say: 'A flor cresceu! Que linda!' }); setTimeout(() => win(flower, menuJogos, 'Muito bem! Regaste a flor até ela crescer!'), 3000); } else draw(); } }] });
+    items: [{ label: 'Regar', icon: '💧', color: '--blue', on() { sfx.water(); i++; if (i >= st.length - 1) { show({ title: 'A flor cresceu!', art: st[i], say: 'A flor cresceu! Que linda!' }); later(() => win(flower, menuJogos, 'Muito bem! Regaste a flor até ela crescer!'), 3000); } else draw(); } }] });
   draw(true);
 }
 const ANIMALS = [[pic('cao', '🐶'), 'o cão'], [pic('gato', '🐱'), 'o gato'], [pic('vaca', '🐮'), 'a vaca'], [pic('porco', '🐷'), 'o porco'], [pic('ra', '🐸'), 'a rã'], [pic('leao', '🦁'), 'o leão'], [pic('elefante', '🐘'), 'o elefante'], [pic('macaco', '🐵'), 'o macaco'], [pic('galinha', '🐔'), 'a galinha'], [pic('cavalo', '🐴'), 'o cavalo']];
@@ -663,10 +730,10 @@ function findAnimal() {
   let round = 0;
   const next = () => {
     if (round === 5) return win(findAnimal, menuJogos, 'Encontraste os animais todos!');
-    const N = LV() ? 2 : 3, opts = shuffle(ANIMALS).slice(0, N), goal = opts[Math.floor(Math.random() * N)], wrong = new Set();
+    const N = TWO() ? 2 : 3, opts = shuffle(ANIMALS).slice(0, N), goal = opts[Math.floor(Math.random() * N)], wrong = new Set();
     const draw = first => show({ title: `Onde está ${goal[1]}?`, say: first && `Onde está ${goal[1]}?`, items: opts.map((a, i) => ({ label: cap(a[1]), icon: a[0], color: ['--blue', '--orange', '--green'][i], disabled: wrong.has(i),
       on() {
-        if (a === goal) { sfx.ok(); round++; show({ title: `Sim! É ${goal[1]}!`, art: goal[0], say: `Sim! É ${goal[1]}!` }); setTimeout(next, 2200); }
+        if (a === goal) { sfx.ok(); round++; show({ title: `Sim! É ${goal[1]}!`, art: goal[0], say: `Sim! É ${goal[1]}!` }); later(next, 2200); }
         else { sfx.no(); wrong.add(i); say(`Esse é ${a[1]}. Tenta outra vez.`); draw(); }
       } })) });
     draw(true);
@@ -681,8 +748,8 @@ function memory() {
         on() {
           open.push(i); say(cap(c[1]));
           if (open.length < 2) return draw();
-          if (cards[open[0]] === cards[open[1]]) { sfx.ok(); open.forEach(j => done.add(j)); open.length = 0; done.size === cards.length ? setTimeout(() => win(memory, menuJogos, 'Encontraste os pares todos!'), 600) : draw(); }
-          else { sfx.no(); draw(true); setTimeout(() => { open.length = 0; draw(); }, 1600); }
+          if (cards[open[0]] === cards[open[1]]) { sfx.ok(); open.forEach(j => done.add(j)); open.length = 0; done.size === cards.length ? later(() => win(memory, menuJogos, 'Encontraste os pares todos!'), 600) : draw(); }
+          else { sfx.no(); draw(true); later(() => { open.length = 0; draw(); }, 1600); }
         } }; }),
     { ...back(menuJogos), disabled: frozen } ] });
   draw(false, true);
@@ -692,7 +759,7 @@ function memory() {
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const PAL = ['--blue', '--orange', '--green', '--violet'];
-const nOpts = () => Math.min(cfg.level || 3, LV() ? 2 : 4);
+const nOpts = () => Math.min(cfg.level || 3, TWO() ? 2 : 4);
 let REG = {};
 try { REG = JSON.parse(localStorage.getItem('etj-reg') || '{}'); } catch (e) {}
 function rec(key, first) {
@@ -715,7 +782,7 @@ function quiz(key, title, gen, menu) {
       cols: opts.length === 4 ? 2 : opts.length + (opts.length === 1 ? 1 : 0),
       items: [...opts.map((o, i) => ({ label: o.label, icon: o.icon, color: o.color || PAL[i % 4], disabled: wrong.has(i),
         on() {
-          if (o.ok) { rec(key, first); sfx.ok(); round++; show({ title: q.okText || 'Muito bem!', art: o.icon, artCls: q.okCls, say: q.okText || 'Muito bem!' }); setTimeout(next, 2600); }
+          if (o.ok) { rec(key, first); sfx.ok(); round++; show({ title: q.okText || 'Muito bem!', art: o.icon, artCls: q.okCls, say: q.okText || 'Muito bem!' }); later(next, 2600); }
           else { first = false; sfx.no(); wrong.add(i); draw((q.hint ? q.hint(o) + ' ' : '') + 'Tenta outra vez. ' + q.q); }
         } })), back(menu)] });
     draw(q.say || q.q);
@@ -822,14 +889,14 @@ function surpresa() {
   draw(true);
 }
 function menuAprender() {
-  show({ title: 'Aprender', say: 'Aprender. Escolhe o que queres aprender.', items: [
+  show({ menu: true, title: 'Aprender', say: 'Aprender. Escolhe o que queres aprender.', items: [
     { label: 'Primeiros passos', icon: pic('fogo-1', '✨'), color: '--violet', sub: 'Causa e efeito, sem erro', on: menuPassos },
     { label: 'Números e lógica', icon: '🔢', color: '--blue', sub: 'Contar, formas, tamanhos, sequências', on: menuNumeros },
     { label: 'O mundo à volta', icon: '🌍', color: '--green', sub: 'Cores, sentidos, sons, emoções, letras', on: menuMundo },
     back(home) ] });
 }
 function menuPassos() {
-  show({ title: 'Primeiros passos', say: 'Primeiros passos.', items: [
+  show({ menu: true, title: 'Primeiros passos', say: 'Primeiros passos.', items: [
     { label: 'Fogo de artifício', icon: pic('fogo-2', '🎆'), color: '--violet', on: fogo },
     { label: 'Surpresa!', icon: pic('presente', '🎁'), color: '--orange', on: surpresa },
     { label: 'A música parou!', icon: '⏯️', color: '--red', on: musicaParou },
@@ -839,7 +906,7 @@ function menuPassos() {
 }
 function menuNumeros() {
   const m = menuNumeros;
-  show({ title: 'Números e lógica', say: 'Números e lógica.', cols: 3, items: [
+  show({ menu: true, title: 'Números e lógica', say: 'Números e lógica.', cols: 3, items: [
     { label: 'Quantos são?', icon: '🔢', color: '--blue', on: () => quiz('Quantos são?', 'Quantos são', qQuantos, m) },
     { label: 'Mostra-me', icon: '🍎', color: '--red', on: () => quiz('Mostra-me', 'Mostra-me', qMostra, m) },
     { label: 'Formas', icon: svgShape(SHAPES[2], '--orange'), color: '--orange', on: () => quiz('Formas', 'das formas', qForma, m) },
@@ -849,7 +916,7 @@ function menuNumeros() {
 }
 function menuMundo() {
   const m = menuMundo;
-  show({ title: 'O mundo à volta', say: 'O mundo à volta.', cols: 3, items: [
+  show({ menu: true, title: 'O mundo à volta', say: 'O mundo à volta.', cols: 3, items: [
     { label: 'Cores', icon: '🎨', color: '--red', on: () => quiz('Cores', 'das cores', qCor, m) },
     { label: 'Os sentidos', icon: pic('nariz', '👀'), color: '--blue', on: () => quiz('Sentidos', 'dos sentidos', qSentido, m) },
     { label: 'Sons dos animais', icon: '🐮', color: '--green', on: () => quiz('Sons dos animais', 'dos sons', qSom, m) },
@@ -885,14 +952,14 @@ const hsLog = (t, k) => { const r = HSLOG[t] || (HSLOG[t] = { vezes: 0, cont: 0,
 const hsImg = (s, i) => IMG[s.images[i] || s.cover] || IMG[s.cover];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function menuSensoriais() {
-  show({ title: 'Histórias sensoriais', say: 'Histórias sensoriais. Escolhe uma história.', cols: 4, items: [
-    ...HS.map((s, i) => ({ label: s.title, icon: pic(s.cover, s.emoji), color: PAL[i % 4], on: () => hsIntro(s) })), back(menuHistorias)] });
+  show({ menu: true, title: 'Histórias sensoriais', say: 'Histórias sensoriais. Escolhe uma história.', cols: 4, items: [
+    ...HS.map((s, i) => ({ label: s.title, icon: pic(s.cover, s.emoji), color: PAL[i % 4], sub: s.tag, on: () => hsIntro(s) })), back(home)] });
 }
 function hsIntro(s) {
   hsLog(s.title, 'vezes');
   show({ title: s.title, text: s.tag + '. Em cada parte da história, tu decides: continuar ou parar.',
     art: `<img class="scene" src="${IMG[s.cover]}" alt="">`, say: s.title + '. Em cada parte da história, tu decides: continuar ou parar.', cols: 2,
-    items: [{ label: 'Começar', icon: '▶️', color: '--green', on: () => hsScene(s, 0) }, back(menuSensoriais)] });
+    items: [{ label: 'Começar', icon: IC_PLAY, color: '--green', on: () => hsScene(s, 0) }, back(menuSensoriais)] });
 }
 function hsScene(s, i) {
   const sc = s.scenes[i], narr = sc.story.join(' ').replace(/—\s*/g, '');
@@ -905,13 +972,13 @@ function hsScene(s, i) {
       ${sc.sound ? `<div><span class="cue">${esc(sc.sound)}</span></div>` : ''}${guide}</div></div>`,
     say: narr + (sc.sound ? ' ' + sc.sound : '') + ' Queres continuar ou parar?', cols: 2,
     items: [
-      { label: 'Continuar', icon: '▶️', color: '--green', on() { hsLog(s.title, 'cont'); sfx.ok(); i + 1 < s.scenes.length ? hsScene(s, i + 1) : hsEnd(s); } },
-      { label: 'Parar', icon: '⏹️', color: '--red', on() { hsLog(s.title, 'parar'); hsStop(s, i); } }] });
+      { label: 'Continuar', icon: IC_PLAY, color: '--green', on() { hsLog(s.title, 'cont'); sfx.ok(); i + 1 < s.scenes.length ? hsScene(s, i + 1) : hsEnd(s); } },
+      { label: 'Parar', icon: IC_STOP, color: '--red', on() { hsLog(s.title, 'parar'); hsStop(s, i); } }, back(menuSensoriais)] });
 }
 function hsStop(s, i) {
   const sc = s.scenes[i], msg = (sc.stop ? sc.stop + ' ' : '') + 'A história fez uma pausa. Respeitamos a tua decisão.';
-  show({ title: 'A história fez uma pausa', text: msg, art: `<span class="still">⏸️</span>`, say: msg + ' Queres voltar à história ou terminar?', cols: 2,
-    items: [{ label: 'Voltar à história', icon: '▶️', color: '--green', on: () => hsScene(s, i) },
+  show({ title: 'A história fez uma pausa', text: msg, art: `<span class="pausebig">${IC_PAUSE}</span>`, say: msg + ' Queres voltar à história ou terminar?', cols: 2,
+    items: [{ label: 'Voltar à história', icon: IC_PLAY, color: '--green', on: () => hsScene(s, i) },
       { label: 'Terminar', icon: '🏁', color: '--red', on: () => hsEnd(s) }] });
 }
 function hsEnd(s) {
@@ -919,15 +986,14 @@ function hsEnd(s) {
 }
 
 function menuHistorias() {
-  show({ title: 'Histórias', say: 'Histórias. Tu escolhes o que acontece.', items: [
-    ...(HS.length ? [{ label: 'Histórias sensoriais', icon: pic('hs00-capa', '🖐️'), color: '--green', sub: HS.length + ' histórias para sentir, ouvir e decidir', on: menuSensoriais }] : []),
+  show({ menu: true, title: 'Histórias', say: 'Histórias. Tu escolhes o que acontece.', items: [
     ...STORIES.map(s => ({ label: s.name, icon: pic(s.pics.start, s.icon), color: s.color, on: () => story(s, 'start') })), back(home) ] });
 }
 function story(s, id) {
   const n = s.nodes[id];
   const sc = s.pics && IMG[s.pics[id]];
   show({ title: s.name, text: n.text, art: sc ? `<img class="scene" src="${sc}" alt="">` : n.art, say: n.text, cols: 2, items: n.go
-    ? n.go.map(([l, ic, to], i) => ({ label: l, icon: ic, color: i ? '--orange' : '--blue', on: () => { sfx.ok(); story(s, to); } }))
+    ? n.go.map(([l, ic, to], i) => ({ label: l, icon: ic, color: i ? '--orange' : '--blue', on: () => { sfx.ok(); story(s, to); } })).concat([back(menuHistorias)])
     : [{ label: 'Ouvir outra vez', icon: '🔁', color: '--green', on: () => story(s, 'start') }, { label: 'Outra história', icon: '📖', color: '--orange', on: menuHistorias }] });
 }
 
@@ -982,7 +1048,7 @@ function musicaParou() {
     text: playing ? 'Ouve a música…' : first ? 'Carrega para pôr a música a tocar. Quando ela parar, carrega outra vez! (Para sair, o educador usa o botão Início.)' : 'Carrega para a música continuar!',
     art: playing ? `<span class="dance">${dancer}</span>` : `<span class="still">${dancer}</span>`,
     say: playing ? '' : first ? 'Carrega para pôr a música a tocar!' : 'A música parou! Carrega para continuar!',
-    items: [{ label: playing ? 'A tocar…' : 'Música!', icon: playing ? '🎶' : '▶️', color: '--violet', disabled: playing, on: play }] });
+    items: [{ label: playing ? 'A tocar…' : 'Música!', icon: playing ? '🎶' : IC_PLAY, color: '--violet', disabled: playing, on: play }] });
   draw(true);
   leave = () => { playing = false; clearTimeout(timer); };
 }
@@ -1068,10 +1134,10 @@ const loadYT = () => ytReady || (ytReady = new Promise((ok, no) => {
 function playYT(v) {
   let nextStop = 0, done = false, player = null, poll = null;
   show({ title: v.name, text: 'A preparar o vídeo…', art: '<div class="vid ytwrap"><div id="ytEl"></div></div>',
-    items: [{ label: 'Começar', icon: '▶️', color: '--violet', disabled: true, on: () => go() }] });
+    items: [{ label: 'Começar', icon: IC_PLAY, color: '--violet', disabled: true, on: () => go() }] });
   const txt = stage.querySelector('.head .text'), btn = stage.querySelector('[data-t]'), lb = btn.querySelector('.lb'), ic = btn.querySelector('.ic');
   const setState = (playing, t) => {
-    btn.disabled = playing; lb.textContent = playing ? 'A tocar…' : (t || 'Continuar'); ic.textContent = playing ? '🎶' : '▶️';
+    btn.disabled = playing; lb.textContent = playing ? 'A tocar…' : (t || 'Continuar'); ic.innerHTML = playing ? '🎶' : IC_PLAY;
     btn.dataset.t = playing ? 'A tocar' : (t || 'Continuar'); txt.textContent = playing ? 'Ouve e vê…' : (t ? 'Carrega para começar!' : 'Parou! Carrega para continuar!');
   };
   const go = () => {
@@ -1100,7 +1166,7 @@ function playYT(v) {
 
 function menuVideos() {
   const L = [...Vids.list, ...(CAN_YT ? YTL.map(y => ({ yt: y })) : [])];
-  show({ title: 'Os meus vídeos', say: L.length ? 'Os meus vídeos. Escolhe um.' : '',
+  show({ menu: true, title: 'Os meus vídeos', say: L.length ? 'Os meus vídeos. Escolhe um.' : '',
     text: L.length ? '' : 'Ainda não há vídeos. O educador pode juntá-los em Definições → Os meus vídeos e músicas.',
     cols: 3, items: [...L.map((v, i) => v.yt
       ? { label: v.yt.name, icon: `<img class="pic" src="https://i.ytimg.com/vi/${v.yt.id}/mqdefault.jpg" alt="">`, color: PAL[i % 4], on: () => playYT(v.yt) }
@@ -1114,12 +1180,12 @@ function playVideo(v) {
   show({ title: v.name, text: 'Carrega para começar!',
     art: isAudio ? `<span class="still" id="vDance">${dancer}</span>` : '<video class="vid" id="vEl" playsinline></video>',
     say: 'Carrega para começar!',
-    items: [{ label: 'Começar', icon: '▶️', color: '--violet', on: () => go() }] });
+    items: [{ label: 'Começar', icon: IC_PLAY, color: '--violet', on: () => go() }] });
   const media = isAudio ? new Audio() : $('#vEl'); media.src = url;
   const txt = stage.querySelector('.head .text'), btn = stage.querySelector('[data-t]'), lb = btn.querySelector('.lb'), ic = btn.querySelector('.ic');
   const dance = $('#vDance');
   const setState = playing => {
-    btn.disabled = playing; lb.textContent = playing ? 'A tocar…' : 'Continuar'; ic.textContent = playing ? '🎶' : '▶️';
+    btn.disabled = playing; lb.textContent = playing ? 'A tocar…' : 'Continuar'; ic.innerHTML = playing ? '🎶' : IC_PLAY;
     btn.dataset.t = playing ? 'A tocar' : 'Continuar'; if (dance) dance.className = playing ? 'dance' : 'still';
     txt.textContent = playing ? 'Ouve e vê…' : 'Parou! Carrega para continuar!';
   };
@@ -1166,7 +1232,7 @@ function bump(sym, msg) {
 const setDots = k => stage.querySelectorAll('#mDots i').forEach((d, i) => d.classList.toggle('on', i < k));
 const EXIT = ' (Para sair, o educador usa o botão Início.)';
 function menuMusicais() {
-  show({ title: 'Jogos musicais', say: 'Jogos musicais. Escolhe um jogo.', cols: 3, items: [
+  show({ menu: true, title: 'Jogos musicais', say: 'Jogos musicais. Escolhe um jogo.', cols: 3, items: [
     { label: 'Tambor mágico', icon: '🥁', color: '--orange', sub: 'Cada toque é um BUM!', on: mDrum },
     { label: 'Conta as batidas', icon: '🎯', color: '--blue', sub: 'Uma, duas, três… até cinco!', on: mCount },
     { label: 'Pequena orquestra', icon: '🎶', color: '--violet', sub: 'Experimenta quatro sons', on: mBand },
@@ -1181,7 +1247,7 @@ function mDrum() {
     items: [{ label: 'Tocar', icon: '🥁', color: '--orange', on() { playKind('drum'); n++; bump(null, 'BUM! · ' + n); } }] });
 }
 function mCount() {
-  show({ title: 'Quantas batidas?', text: 'O educador ou o aluno escolhe quantas batidas vamos fazer.', say: 'Quantas batidas vamos fazer?', cols: 3,
+  show({ menu: true, title: 'Quantas batidas?', text: 'O educador ou o aluno escolhe quantas batidas vamos fazer.', say: 'Quantas batidas vamos fazer?', cols: 3,
     items: [...[1, 2, 3, 4, 5].map((k, i) => ({ label: NUMW[k][0].toUpperCase() + NUMW[k].slice(1), icon: numIcon(k), color: PAL[i % 4], on: () => mCountPlay(k) })), back(menuMusicais)] });
 }
 function mCountPlay(t) {
@@ -1189,7 +1255,7 @@ function mCountPlay(t) {
   show({ title: 'Conta as batidas', text: `Vamos fazer ${w}!`, art: instrHTML('🥁', t), say: `Vamos fazer ${w}! Toca!`,
     items: [{ label: 'Tocar', icon: '🥁', color: '--blue', on() {
       if (n >= t) return; playKind('drum'); n++; setDots(n); bump(null, NUMW[n].toUpperCase() + '!'); say(numW(n, 1));
-      if (n === t) { Input.hold(); setTimeout(() => win(() => mCountPlay(t), mCount, `Conseguimos! Foram ${w}!`), 900); }
+      if (n === t) { Input.hold(); later(() => win(() => mCountPlay(t), mCount, `Conseguimos! Foram ${w}!`), 900); }
     } }] });
 }
 function mBand() {
@@ -1205,12 +1271,12 @@ function mEchoPlay(tempo) {
   show({ title: 'Imita o ritmo', text: 'Ouve com atenção…', art: instrHTML('👏', total),
     items: [{ label: 'Tocar', icon: '🥁', color: '--green', on() {
       if (!ready || n >= total) return; playKind('drum'); n++; setDots(n); bump(null, 'BUM!');
-      if (n === total) { Input.hold(); setTimeout(() => win(() => mEchoPlay(tempo), mEcho, 'Bravo! Imitaste o ritmo!'), 800); }
+      if (n === total) { Input.hold(); later(() => win(() => mEchoPlay(tempo), mEcho, 'Bravo! Imitaste o ritmo!'), 800); }
     } }] });
   Input.hold();
   say('Ouve o ritmo.', () => {
-    for (let i = 0; i < total; i++) { playKind('drum', .1 + i * gap); setTimeout(() => { setDots(i + 1); bump(null, 'BUM!'); }, 100 + i * gap * 1000); }
-    setTimeout(() => {
+    for (let i = 0; i < total; i++) { playKind('drum', .1 + i * gap); later(() => { setDots(i + 1); bump(null, 'BUM!'); }, 100 + i * gap * 1000); }
+    later(() => {
       setDots(0); ready = true; const tx = stage.querySelector('.head .text'); if (tx) tx.textContent = 'Agora és tu! Toca ' + numW(total, 1) + ' vezes.';
       const mm = $('#mMsg'); if (mm) mm.textContent = 'AGORA TU!'; say('Agora és tu!', () => Input.release());
     }, (total * gap + .9) * 1000);
@@ -1227,7 +1293,7 @@ function mSurprise() {
 }
 
 function menuMusicas() {
-  show({ title: 'Músicas', say: 'Músicas. Escolhe o que queres tocar.', cols: 3, items: [
+  show({ menu: true, title: 'Música', say: 'Música. Escolhe o que queres tocar.', cols: 3, items: [
     { label: 'Jogos musicais', icon: '🥁', color: '--orange', on: menuMusicais },
     { label: 'Os meus vídeos', icon: '🎬', color: '--blue', on: menuVideos },
     { label: 'A música parou!', icon: '⏯️', color: '--red', on: musicaParou },
@@ -1243,7 +1309,7 @@ function song(s) {
     say: !i && !playing && 'Tu és o músico. Toca para começar.',
     items: [{ label: 'Tocar', icon: '🎵', color: s.color, disabled: playing, on() {
       const d = playPhrase(s.ph[i]); i++; draw(true);
-      setTimeout(() => { if (i >= s.ph.length) win(() => song(s), menuMusicas, 'Tocaste a canção toda!'); else draw(false); }, d * 1000 + 200);
+      later(() => { if (i >= s.ph.length) win(() => song(s), menuMusicas, 'Tocaste a canção toda!'); else draw(false); }, d * 1000 + 200);
     } }] });
   draw(false);
 }
@@ -1276,8 +1342,8 @@ function band() {
 /* ---------- definições do educador ---------- */
 const setEl = $('#settings'), modeBtns = $('#modeBtns');
 for (const [k, m] of Object.entries(MODES)) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'ctl'; b.dataset.k = k; b.textContent = m.i + ' ' + m.n;
-  b.onclick = () => setMode(k, !stage.querySelector('[data-t]') || stage.dataset.sel === '1'); modeBtns.append(b);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ctl'; b.dataset.k = k; b.textContent = m.i + ' ' + m.n; b.title = m.d;
+  b.onclick = () => setMode(k, false); (k === 'toque' ? modeBtns : $('#altBtns')).append(b);
 }
 const levelBtns = $('#levelBtns');
 [1, 2, 3, 4].forEach(n => {
@@ -1297,17 +1363,18 @@ function drawReg() {
   b.onclick = () => { if (!clearArm) { clearArm = true; return drawReg(); } REG = {}; HSLOG = {}; clearArm = false; try { localStorage.removeItem('etj-reg'); localStorage.removeItem('etj-hs'); } catch (e) {} drawReg(); };
   el.append(b);
 }
-function applyLv() { document.documentElement.classList.toggle('lv', cfg.lv !== false); }
-applyLv();
+function applyHc() { document.documentElement.classList.toggle('hc', !!cfg.hc); }
+applyHc();
 function syncSettings() {
   levelBtns.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === cfg.level));
   drawReg();
-  modeBtns.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.mode));
+  document.querySelectorAll('#modeBtns button,#altBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cfg.mode));
+  if (cfg.mode !== 'toque') $('#altBox').open = true;
   $('#rScan').value = cfg.scanMs / 1000; $('#vScan').textContent = (cfg.scanMs / 1000).toFixed(1).replace('.', ',') + ' s';
   $('#rMus').value = cfg.musicMs / 1000; $('#vMus').textContent = Math.round(cfg.musicMs / 1000) + ' s';
   $('#rDwell').value = cfg.dwellMs / 1000; $('#vDwell').textContent = (cfg.dwellMs / 1000).toFixed(1).replace('.', ',') + ' s';
   $('#rSens').value = cfg.sens; $('#vSens').textContent = cfg.sens;
-  $('#cLv').checked = cfg.lv !== false;
+  $('#cTwo').checked = cfg.two !== false; $('#cHc').checked = !!cfg.hc;
   $('#cRead').checked = cfg.read; $('#cGuide').checked = cfg.guide !== false;
   $('#cScan').checked = cfg.scan !== false; $('#rScan').disabled = cfg.scan === false;
 }
@@ -1316,7 +1383,9 @@ $('#rMus').oninput = e => { cfg.musicMs = e.target.value * 1000; save(); syncSet
 $('#rDwell').oninput = e => { cfg.dwellMs = e.target.value * 1000; save(); syncSettings(); };
 $('#rSens').oninput = e => { cfg.sens = +e.target.value; save(); syncSettings(); };
 $('#cScan').onchange = e => { cfg.scan = e.target.checked; save(); syncSettings(); drawChip(); };
-$('#cLv').onchange = e => { cfg.lv = e.target.checked; save(); applyLv(); if (lastShow && cfg.mode) show({ ...lastShow, keep: true, say: '' }); };
+$('#cTwo').onchange = e => { cfg.two = e.target.checked; save(); if (lastShow) show({ ...lastShow, keep: true, say: '' }); };
+$('#cHc').onchange = e => { cfg.hc = e.target.checked; save(); applyHc(); };
+$('#btnIntro').onclick = () => { $('#btnClose').click(); welcome(); };
 $('#cGuide').onchange = e => { cfg.guide = e.target.checked; save(); };
 $('#cRead').onchange = e => { cfg.read = e.target.checked; save(); if (!cfg.read) try { speechSynthesis.cancel(); } catch (x) {} };
 $('#fVid').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) Vids.add(fs); };
@@ -1325,11 +1394,14 @@ if (CAN_YT) { $('#ytBox').hidden = false; $('#ytAdd').onclick = addYT; } else $(
 $('#btnSet').onclick = () => { settingsOpen = true; setEl.hidden = false; clearTimeout(Input.timer); syncSettings(); };
 $('#btnClose').onclick = () => { settingsOpen = false; setEl.hidden = true; if (!Input.held) Input.refresh(); };
 $('#btnFull').onclick = () => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (e) {} };
-$('#btnHome').onclick = () => { cfg.mode ? home() : start(); };
+$('#btnHome').onclick = () => { navTok++; home(); };
 try { speechSynthesis.getVoices(); } catch (e) {}
 
-function start() { stage.dataset.sel = '1'; modeSelect(); }
-const _home = home; home = function () { stage.dataset.sel = '0'; _home(); };
+function start() {
+  drawChip(); if (cfg.mode === 'sopro' || cfg.mode === 'sorriso') Sense.start(cfg.mode);
+  let seen = false; try { seen = !!localStorage.getItem('etj-intro'); } catch (e) {}
+  seen ? home() : welcome();
+}
 syncSettings(); start();
 })();
 </script>
